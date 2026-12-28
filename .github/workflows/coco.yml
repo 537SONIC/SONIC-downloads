@@ -1,0 +1,20 @@
+name: Publish CoCo handout
+on:
+  push:
+    branches: [publish-coco-20261228]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and publish original handout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          curl -fsSL https://537sonic.cc/share/tailin-ai-workflow-handout-20261016/coco-handout.pdf -o coco-handout.pdf
+          echo 'ac1d5ab5017e307ffee04677c84bac6b2dc5fa6988673f646fc3fe8ff06dc61f  coco-handout.pdf' > coco-handout.pdf.sha256
+          sha256sum -c coco-handout.pdf.sha256
+          echo '{"version":"1.0.0","source":"share/tailin-ai-workflow-handout-20261016/coco-handout.pdf","file":"coco-handout.pdf","bytes":12977914,"sha256":"ac1d5ab5017e307ffee04677c84bac6b2dc5fa6988673f646fc3fe8ff06dc61f"}' > manifest.json
+          gh release create tailin-ai-workflow-handout-20261016-v1.0.0 coco-handout.pdf coco-handout.pdf.sha256 manifest.json -R 537SONIC/SONIC-downloads --latest=false --title '眼見為憑｜CoCo 電子講義 PDF v1.0.0' --notes '原版講義共 116 頁，附 SHA-256 校驗檔。'
